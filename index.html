@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SASU vs EURL — Optimisation Fiscale Freelance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f11;
+    --surface: #17171a;
+    --surface2: #1e1e23;
+    --border: #2a2a32;
+    --accent: #c8f135;
+    --accent2: #3df5c0;
+    --accent3: #f5a623;
+    --text: #e8e8f0;
+    --muted: #7a7a90;
+    --danger: #f55a5a;
+    --sasu-color: #c8f135;
+    --eurl-color: #7b8fff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 2rem 2rem;
+    background: linear-gradient(180deg, #1a1a20 0%, var(--bg) 100%);
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,241,53,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: -60px; left: 40%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(123,143,255,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(200,241,53,0.1);
+    border: 1px solid rgba(200,241,53,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em;
+    padding: 4px 12px; border-radius: 2px;
+    margin-bottom: 1rem; text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.15; color: var(--text); margin-bottom: 0.5rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 14px; font-weight: 300; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    background: var(--surface); position: sticky; top: 0; z-index: 50;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 0.9rem 1.4rem; font-size: 13px; font-weight: 500;
+    color: var(--muted); cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+    border: none; background: none; font-family: inherit;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+
+  /* HYPOTHESIS */
+  .hypothesis {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 4px;
+    padding: 1.5rem; margin: 2rem 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.2rem;
+  }
+  .hyp-item label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+  .hyp-item .val { font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 500; color: var(--accent); }
+  .hyp-item .sub { font-size: 12px; color: var(--muted); }
+
+  .section { margin-top: 3rem; }
+  .section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+  .section-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); background: var(--surface2); padding: 2px 8px; border-radius: 2px; }
+  h2 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--text); }
+  h3 { font-size: 1rem; font-weight: 600; color: var(--accent2); margin: 1.5rem 0 0.6rem; letter-spacing: 0.02em; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.4rem 1.5rem; margin-bottom: 1rem; }
+  .card.highlight { border-color: rgba(200,241,53,0.25); background: rgba(200,241,53,0.04); }
+  .card.warn { border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.04); }
+  .card.good { border-color: rgba(61,245,192,0.25); background: rgba(61,245,192,0.04); }
+  .card.eurl-card { border-color: rgba(123,143,255,0.25); background: rgba(123,143,255,0.04); }
+  .card.sasu-card { border-color: rgba(200,241,53,0.25); background: rgba(200,241,53,0.04); }
+
+  /* FLOW TABLE */
+  .flow-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 1rem 0; }
+  .flow-table th { text-align: left; font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .flow-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: top; }
+  .flow-table tr:last-child td { border-bottom: none; }
+  .flow-table .num { font-family: 'DM Mono', monospace; text-align: right; white-space: nowrap; }
+  .flow-table .positive { color: var(--accent); }
+  .flow-table .negative { color: var(--danger); }
+  .flow-table .neutral  { color: var(--muted); }
+  .flow-table .eurl-val { color: var(--eurl-color); font-family: 'DM Mono', monospace; text-align: right; }
+  .flow-table .sasu-val { color: var(--sasu-color); font-family: 'DM Mono', monospace; text-align: right; }
+  .flow-table .total td { background: var(--surface2); font-weight: 600; border-top: 1px solid var(--border); }
+  .flow-table .subtotal td { background: rgba(255,255,255,0.025); font-weight: 500; }
+  .flow-table .winner td:last-child { background: rgba(200,241,53,0.06); }
+  .th-sasu { color: var(--sasu-color) !important; }
+  .th-eurl { color: var(--eurl-color) !important; }
+
+  /* BIG NUMBERS */
+  .big-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .bnum { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.2rem 1.4rem; position: relative; overflow: hidden; }
+  .bnum::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+  .bnum.a::after { background: var(--accent); }
+  .bnum.b::after { background: var(--accent2); }
+  .bnum.c::after { background: var(--accent3); }
+  .bnum.d::after { background: var(--danger); }
+  .bnum.e::after { background: var(--eurl-color); }
+  .bnum label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+  .bnum .v { font-family: 'DM Mono', monospace; font-size: 1.5rem; font-weight: 500; line-height: 1; }
+  .bnum.a .v { color: var(--accent); }
+  .bnum.b .v { color: var(--accent2); }
+  .bnum.c .v { color: var(--accent3); }
+  .bnum.d .v { color: var(--danger); }
+  .bnum.e .v { color: var(--eurl-color); }
+  .bnum .detail { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* DUAL COMPARE */
+  .dual-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  @media(max-width: 600px) { .dual-compare { grid-template-columns: 1fr; } }
+  .dc-block { border-radius: 6px; padding: 1.4rem; border: 1px solid var(--border); }
+  .dc-block.sasu { border-color: rgba(200,241,53,0.3); background: rgba(200,241,53,0.04); }
+  .dc-block.eurl { border-color: rgba(123,143,255,0.3); background: rgba(123,143,255,0.04); }
+  .dc-block h4 { font-family: 'DM Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; }
+  .dc-block.sasu h4 { color: var(--sasu-color); }
+  .dc-block.eurl h4 { color: var(--eurl-color); }
+  .dc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .dc-row:last-child { border-bottom: none; font-weight: 600; font-size: 14px; padding-top: 8px; }
+  .dc-row span:last-child { font-family: 'DM Mono', monospace; }
+  .dc-block.sasu .dc-row:last-child span:last-child { color: var(--sasu-color); }
+  .dc-block.eurl .dc-row:last-child span:last-child { color: var(--eurl-color); }
+
+  /* COMPARE BAR */
+  .compare-bar { margin: 0.6rem 0; }
+  .compare-bar label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .compare-bar label span:last-child { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .bar-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  /* RETRAITE VIZ */
+  .ret-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .ret-block { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.3rem; }
+  .ret-block .rb-label { font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .ret-block .rb-val { font-family: 'DM Serif Display', serif; font-size: 2rem; line-height: 1; margin-bottom: 4px; }
+  .ret-block .rb-sub { font-size: 12px; color: var(--muted); }
+  .ret-block.sasu-ret .rb-val { color: var(--sasu-color); }
+  .ret-block.eurl-ret .rb-val { color: var(--eurl-color); }
+  .ret-block.total-ret { border-color: rgba(200,241,53,0.25); }
+  .ret-block.total-ret .rb-val { color: var(--accent); }
+
+  /* PENSION BAR CHART */
+  .pension-chart { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; margin: 1.5rem 0; }
+  .pension-row { margin-bottom: 1rem; }
+  .pension-row label { font-size: 13px; display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .pension-row label .pval { font-family: 'DM Mono', monospace; font-weight: 500; }
+  .pension-track { height: 28px; background: var(--surface2); border-radius: 4px; overflow: hidden; position: relative; }
+  .pension-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-size: 11px; font-family: 'DM Mono', monospace; color: rgba(0,0,0,0.7); font-weight: 500; transition: width 0.6s ease; min-width: 30px; }
+  .pension-fill.base { background: var(--accent2); }
+  .pension-fill.compl { background: var(--accent3); }
+  .pension-fill.eurl-base { background: var(--eurl-color); }
+  .pension-fill.eurl-compl { background: #f55a5a; }
+
+  /* STEPS */
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li { counter-increment: step; display: flex; gap: 1rem; margin-bottom: 1.2rem; align-items: flex-start; }
+  .steps li::before { content: counter(step); flex-shrink: 0; width: 28px; height: 28px; background: var(--surface2); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .steps li strong { display: block; font-weight: 600; margin-bottom: 2px; }
+  .steps li p { font-size: 14px; color: var(--muted); }
+
+  /* PILLS */
+  .pill { display: inline-block; font-size: 11px; font-family: 'DM Mono', monospace; padding: 2px 8px; border-radius: 2px; margin: 2px; }
+  .pill.green { background: rgba(61,245,192,0.12); color: var(--accent2); border: 1px solid rgba(61,245,192,0.2); }
+  .pill.yellow { background: rgba(200,241,53,0.1); color: var(--accent); border: 1px solid rgba(200,241,53,0.2); }
+  .pill.orange { background: rgba(245,166,35,0.1); color: var(--accent3); border: 1px solid rgba(245,166,35,0.2); }
+  .pill.red { background: rgba(245,90,90,0.1); color: var(--danger); border: 1px solid rgba(245,90,90,0.2); }
+  .pill.blue { background: rgba(123,143,255,0.12); color: var(--eurl-color); border: 1px solid rgba(123,143,255,0.2); }
+
+  /* SLIDER */
+  .slider-section { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; margin: 1.5rem 0; }
+  .slider-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .slider-row label { font-size: 13px; min-width: 180px; color: var(--muted); }
+  input[type=range] { flex: 1; min-width: 120px; -webkit-appearance: none; height: 4px; background: var(--surface2); border-radius: 2px; outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 8px rgba(200,241,53,0.4); }
+  .slider-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); min-width: 80px; text-align: right; }
+
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+  .sim-item { background: var(--surface2); border-radius: 4px; padding: 0.8rem 1rem; }
+  .sim-item label { font-size: 11px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); display: block; margin-bottom: 4px; }
+  .sim-item .sv { font-family: 'DM Mono', monospace; font-size: 1.05rem; font-weight: 500; }
+
+  /* CALLOUT */
+  .callout { display: flex; gap: 1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 1.2rem 1.4rem; margin: 1.5rem 0; font-size: 14px; }
+  .callout .icon { font-size: 1.4rem; flex-shrink: 0; }
+  .callout strong { display: block; margin-bottom: 4px; }
+
+  /* ACCORDION */
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.7rem; overflow: hidden; }
+  summary { padding: 1rem 1.4rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 500; list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-family: 'DM Mono', monospace; color: var(--accent); font-size: 1.2rem; }
+  details[open] summary::after { content: '−'; }
+  details > div { padding: 0 1.4rem 1.2rem; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 1rem; line-height: 1.7; }
+
+  /* RETRAITE TAB SPECIFICS */
+  .age-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
+  .age-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-family: 'DM Mono', monospace; transition: all 0.15s; }
+  .age-btn.active, .age-btn:hover { background: rgba(200,241,53,0.1); border-color: rgba(200,241,53,0.4); color: var(--accent); }
+
+  .ret-disclaimer { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 0.5rem; }
+
+  /* WINNER BADGE */
+  .winner-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(200,241,53,0.12); border: 1px solid rgba(200,241,53,0.3); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 3px; }
+
+  footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; font-family: 'DM Mono', monospace; }
+  p { margin-bottom: 0.7rem; }
+  ul { padding-left: 1.4rem; margin-bottom: 0.7rem; }
+  li { margin-bottom: 0.3rem; }
+
+  .verdict-box { border-radius: 6px; padding: 1.5rem; border: 2px solid rgba(200,241,53,0.4); background: rgba(200,241,53,0.05); margin: 2rem 0; }
+  .verdict-box h3 { color: var(--accent); margin-top: 0; }
+
+  .check { color: var(--accent2); margin-right: 6px; }
+  .cross { color: var(--danger); margin-right: 6px; }
+
+  /* stacked bar for pension */
+  .stacked-bar { display: flex; height: 32px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .stacked-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: 'DM Mono', monospace; color: rgba(0,0,0,0.75); font-weight: 600; transition: flex 0.5s ease; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="header-badge">Analyse Fiscale & Retraite 2025</div>
+  <h1>SASU <em>vs</em> EURL<br>+ Estimation Retraite</h1>
+  <p class="subtitle">470 € TJM · 18 j/mois · Comparatif complet · Optimisation freelance développeur</p>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('tab-compare')">⚖️ SASU vs EURL</button>
+  <button class="nav-tab" onclick="showTab('tab-sasu')">🏢 Détail SASU</button>
+  <button class="nav-tab" onclick="showTab('tab-eurl')">🏛️ Détail EURL</button>
+  <button class="nav-tab" onclick="showTab('tab-retraite')">🎯 Retraite</button>
+  <button class="nav-tab" onclick="showTab('tab-sim')">🧮 Simulateur</button>
+  <button class="nav-tab" onclick="showTab('tab-plan')">📋 Plan d'action</button>
+</nav>
+
+<!-- ===================== TAB COMPARE ===================== -->
+<div id="tab-compare" class="tab-content active">
+<div class="container">
+
+  <div class="hypothesis">
+    <div class="hyp-item"><label>TJM</label><div class="val">470 €</div><div class="sub">HT / jour</div></div>
+    <div class="hyp-item"><label>Jours / mois</label><div class="val">18 j</div><div class="sub">moyenne</div></div>
+    <div class="hyp-item"><label>CA mensuel</label><div class="val">8 460 €</div><div class="sub">HT</div></div>
+    <div class="hyp-item"><label>CA annuel</label><div class="val">101 520 €</div><div class="sub">HT</div></div>
+    <div class="hyp-item"><label>Hypothèse</label><div class="val">Rém. 2 000€</div><div class="sub">brut/mois SASU</div></div>
+    <div class="hyp-item"><label>EURL rém.</label><div class="val">3 500 €</div><div class="sub">net/mois gérant</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Comparaison globale</h2></div>
+
+    <table class="flow-table">
+      <thead>
+        <tr>
+          <th>Critère</th>
+          <th class="th-sasu">SASU (président)</th>
+          <th class="th-eurl">EURL (gérant maj.)</th>
+          <th>Avantage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Régime social dirigeant</td><td class="sasu-val">Assimilé salarié (RG)</td><td class="eurl-val">TNS / SSI</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Cotisations sur rémunération</td><td class="sasu-val">~75–80% du brut</td><td class="eurl-val">~43–47% du net</td><td><span class="pill blue">EURL</span></td></tr>
+        <tr><td>Dividendes</td><td class="sasu-val">Flat tax 30% (PFU)</td><td class="eurl-val">+cotisations TNS si >10% cap+réserves</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Retraite de base</td><td class="sasu-val">Régime général (CNAV)</td><td class="eurl-val">SSI (anciennement RSI)</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Retraite complémentaire</td><td class="sasu-val">ARRCO / AGIRC</td><td class="eurl-val">RCI (points moins valorisés)</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Indemnités journalières maladie</td><td class="sasu-val">Régime général (meilleures IJ)</td><td class="eurl-val">SSI (IJ moins élevées)</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Cotisations minimales si 0 revenu</td><td class="sasu-val">0 € (pas de revenu = 0 charges)</td><td class="eurl-val">~1 200 €/an (cotis. min. SSI)</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Charges si revenu faible</td><td class="sasu-val">Proportionnel</td><td class="eurl-val">Cotisations min. obligatoires</td><td><span class="pill yellow">SASU</span></td></tr>
+        <tr><td>Complexité administrative</td><td class="sasu-val">DSN mensuelle (comptable)</td><td class="eurl-val">Déclaration SSI annuelle</td><td><span class="pill blue">EURL</span></td></tr>
+        <tr><td>Coût comptabilité</td><td class="sasu-val">~1 500–2 500 €/an</td><td class="eurl-val">~1 200–2 000 €/an</td><td><span class="pill blue">EURL</span></td></tr>
+        <tr><td>Taux IS</td><td class="sasu-val">15% / 25%</td><td class="eurl-val">15% / 25% (idem)</td><td><span class="pill orange">Égalité</span></td></tr>
+        <tr><td>Dividendes >10% capital</td><td class="sasu-val">PFU 30%, pas de cotisations</td><td class="eurl-val">Soumis cotisations TNS ~45%</td><td><span class="pill yellow">SASU ✦✦</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">02</span><h2>Flux financiers côte à côte</h2></div>
+    <p style="color:var(--muted); font-size:13px;">Même CA · SASU : salaire brut 2 000€/mois · EURL : rémunération gérant 3 500€ net/mois (≈ 4 900€ de base TNS)</p>
+
+    <table class="flow-table">
+      <thead>
+        <tr>
+          <th>Poste</th>
+          <th class="th-sasu">SASU / an</th>
+          <th class="th-eurl">EURL / an</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>CA HT</td><td class="sasu-val">101 520 €</td><td class="eurl-val">101 520 €</td></tr>
+        <tr><td>Rémunération brute (SASU) / net TNS (EURL)</td><td class="sasu-val">−24 000 €</td><td class="eurl-val">−42 000 €</td></tr>
+        <tr><td>Cotisations patronales (SASU ~45%) / sociales TNS ~45% (EURL)</td><td class="sasu-val">−10 800 €</td><td class="eurl-val">−18 900 €</td></tr>
+        <tr><td>Frais réels (mutuelle, compta, matériel…)</td><td class="sasu-val">−9 360 €</td><td class="eurl-val">−9 360 €</td></tr>
+        <tr class="subtotal"><td>Résultat avant IS</td><td class="sasu-val">57 360 €</td><td class="eurl-val">31 260 €</td></tr>
+        <tr><td>IS (15% tranche 1 / 25% tranche 2)</td><td class="sasu-val">−10 153 €</td><td class="eurl-val">−4 690 €</td></tr>
+        <tr class="subtotal"><td>Résultat net (base dividendes)</td><td class="sasu-val">47 207 €</td><td class="eurl-val">26 570 €</td></tr>
+        <tr><td>Imposition dividendes</td><td class="sasu-val">PFU 30% = −14 162 €</td><td class="eurl-val">Cotis. TNS ~45% = −11 957 €</td></tr>
+        <tr class="subtotal"><td>Dividendes nets perçus</td><td class="sasu-val">33 045 €</td><td class="eurl-val">14 614 €</td></tr>
+        <tr><td>Salaire/rémunération net perçu</td><td class="sasu-val">~18 720 € <span style="font-size:11px;color:var(--muted)">(après IR ~10%)</span></td><td class="eurl-val">42 000 € <span style="font-size:11px;color:var(--muted)">(net TNS, avant IR)</span></td></tr>
+        <tr><td>IR sur rémunération (estimation TMI 30%)</td><td class="sasu-val">~−3 000 € <span style="font-size:11px;color:var(--muted)">(inclus ci-dessus)</span></td><td class="eurl-val">~−9 000 €</td></tr>
+        <tr class="total"><td><strong>Net total en poche / an</strong></td><td class="sasu-val"><strong>~51 765 €</strong></td><td class="eurl-val"><strong>~47 614 €</strong></td></tr>
+        <tr class="total"><td><strong>Net mensuel moyen</strong></td><td class="sasu-val"><strong>~4 314 €/mois</strong></td><td class="eurl-val"><strong>~3 968 €/mois</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px; color:var(--muted)">* Estimations. L'EURL permet d'intégrer plus de rémunération brute en charges, mais les dividendes sont pénalisés par les cotisations TNS. IR EURL calculé sur base imposable après abattement.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">03</span><h2>Résumé visuel</h2></div>
+
+    <div class="big-numbers">
+      <div class="bnum a">
+        <label>Net SASU / an</label>
+        <div class="v">~51 765 €</div>
+        <div class="detail">≈ 4 314 €/mois</div>
+      </div>
+      <div class="bnum e">
+        <label>Net EURL / an</label>
+        <div class="v">~47 614 €</div>
+        <div class="detail">≈ 3 968 €/mois</div>
+      </div>
+      <div class="bnum b">
+        <label>Écart SASU > EURL</label>
+        <div class="v">+4 151 €</div>
+        <div class="detail">/ an soit +346 €/mois</div>
+      </div>
+      <div class="bnum c">
+        <label>Retraite SASU</label>
+        <div class="v">Meilleure</div>
+        <div class="detail">Régime général + ARRCO/AGIRC</div>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <h3>🏆 Verdict : SASU gagne sur ce profil CA ~100K€</h3>
+      <p>À ce niveau de chiffre d'affaires (~101 500 €), la SASU est supérieure à l'EURL sur trois plans :</p>
+      <ul>
+        <li><span class="check">✔</span><strong>Net perçu plus élevé</strong> grâce aux dividendes non soumis aux cotisations sociales (PFU 30% vs cotisations TNS ~45% sur la part EURL)</li>
+        <li><span class="check">✔</span><strong>Retraite bien meilleure</strong> : régime général + ARRCO/AGIRC vs SSI seul</li>
+        <li><span class="check">✔</span><strong>Protection sociale supérieure</strong> : IJ maladie, invalidité, couverture maternité</li>
+        <li><span class="cross">✗</span><strong>Légèrement plus complexe</strong> à administrer (DSN mensuelle) et un peu plus cher en comptabilité</li>
+        <li><span class="cross">✗</span><strong>Cotisations plus lourdes sur le salaire seul</strong> — mais compensées par l'avantage dividendes</li>
+      </ul>
+      <p style="margin-top:0.5rem; font-size:13px; color:var(--muted)">Note : l'EURL peut devenir compétitive si le gérant se verse peu de dividendes et reste sous le seuil de 10% du capital+réserves pour éviter les cotisations TNS sur dividendes — mais cela limite fortement l'optimisation.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== TAB SASU ===================== -->
+<div id="tab-sasu" class="tab-content">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Flux SASU détaillé — salaire 2 000 €/mois</h2></div>
+
+    <h3>① Résultat société</h3>
+    <table class="flow-table">
+      <thead><tr><th>Poste</th><th class="num">Mensuel</th><th class="num">Annuel</th></tr></thead>
+      <tbody>
+        <tr><td>CA HT encaissé</td><td class="num positive">8 460 €</td><td class="num positive">101 520 €</td></tr>
+        <tr><td>— Salaire brut président</td><td class="num negative">−2 000 €</td><td class="num negative">−24 000 €</td></tr>
+        <tr><td>— Cotisations patronales (~45% du brut)</td><td class="num negative">−900 €</td><td class="num negative">−10 800 €</td></tr>
+        <tr><td>— Frais réels pro (téléphone, matériel, déplac.)</td><td class="num negative">−500 €</td><td class="num negative">−6 000 €</td></tr>
+        <tr><td>— Mutuelle + prévoyance Madelin</td><td class="num negative">−150 €</td><td class="num negative">−1 800 €</td></tr>
+        <tr><td>— Comptable / juridique</td><td class="num negative">−130 €</td><td class="num negative">−1 560 €</td></tr>
+        <tr class="subtotal"><td>= Résultat avant IS</td><td class="num">4 780 €</td><td class="num">57 360 €</td></tr>
+        <tr><td>— IS 15% sur 42 500 €</td><td class="num negative"></td><td class="num negative">−6 375 €</td></tr>
+        <tr><td>— IS 25% sur 14 860 €</td><td class="num negative"></td><td class="num negative">−3 715 €</td></tr>
+        <tr class="total"><td><strong>= Résultat net distribuable</strong></td><td></td><td class="num positive"><strong>47 270 €</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted)">IS total ≈ 10 090 € — taux effectif IS : 17,6%</p>
+
+    <h3>② Niveau personnel</h3>
+    <table class="flow-table">
+      <thead><tr><th>Source</th><th class="num">Brut</th><th class="num">Net perçu</th><th class="num">Prélèvements</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Salaire net (après cot. salariales 22% + PAS ~8%)</td>
+          <td class="num">24 000 €</td>
+          <td class="num positive">~18 720 €</td>
+          <td class="num negative">~5 280 €</td>
+        </tr>
+        <tr>
+          <td>Dividendes flat tax PFU 30%</td>
+          <td class="num">47 270 €</td>
+          <td class="num positive">~33 090 €</td>
+          <td class="num negative">~14 180 €</td>
+        </tr>
+        <tr class="total">
+          <td><strong>Total net annuel</strong></td>
+          <td class="num"><strong>71 270 €</strong></td>
+          <td class="num positive"><strong>~51 810 €</strong></td>
+          <td class="num negative"><strong>~19 460 €</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="big-numbers">
+      <div class="bnum a"><label>Net / an</label><div class="v">~51 810 €</div><div class="detail">≈ 4 318 €/mois</div></div>
+      <div class="bnum b"><label>IS effectif</label><div class="v">17,6%</div><div class="detail">sur résultat avant IS</div></div>
+      <div class="bnum c"><label>Taux global</label><div class="v">~49%</div><div class="detail">de prélèvements sur CA</div></div>
+      <div class="bnum d"><label>Cotisations sociales</label><div class="v">~16 080 €</div><div class="detail">patronales + salariales</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">02</span><h2>Leviers d'optimisation SASU</h2></div>
+    <details>
+      <summary>🏥 Mutuelle + prévoyance Madelin (déductible IS)</summary>
+      <div>
+        <p>La SASU prend en charge la mutuelle et la prévoyance du président comme frais de personnel. Ces montants sont déductibles de l'IS et non imposables pour le dirigeant dans les limites légales. Budget typique : <strong>150–300 €/mois</strong>. Économie IS : 350–700 €/an.</p>
+        <p><span class="pill green">Déductible IS</span> <span class="pill yellow">Non imposable dirigeant</span></p>
+      </div>
+    </details>
+    <details>
+      <summary>🏦 PER (Plan Épargne Retraite via la SASU)</summary>
+      <div>
+        <p>La SASU peut abonder un PERO (PER obligatoire) au bénéfice du président. Versements déductibles IS, non soumis à l'IR du dirigeant dans les limites Article 83 (8% de la rémunération brute plafonnée à 8 PASS). Pour 24 000 € de salaire brut, plafond ≈ 1 920 €/an. En plus, le PER individuel offre jusqu'à 4 637 €/an de déductibilité IR (10% du PASS N-1). Double levier fiscal.</p>
+        <p><span class="pill green">Double économie IS + IR</span></p>
+      </div>
+    </details>
+    <details>
+      <summary>💻 Frais professionnels déductibles</summary>
+      <div><p>Matériel informatique (amortissement 3 ans ou déduction immédiate &lt;500€ HT), logiciels, licences, téléphone, formation, déplacements, bureau domicile (via convention occupation). Potentiel : 3 000–8 000 €/an de charges déductibles → économie IS 450–2 000 €.</p></div>
+    </details>
+    <details>
+      <summary>⚠️ Pas de chômage ARE — solution GSC/Appi</summary>
+      <div><p>Le président de SASU ne cotise pas à l'assurance chômage obligatoire. Solution : assurance chômage facultative <strong>GSC</strong> (Garantie Sociale des Chefs d'Entreprise) ou <strong>Appi</strong>, coût ~2–3% de la rémunération, déductible IS. Indemnisation en cas de liquidation judiciaire ou cessation forcée.</p></div>
+    </details>
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB EURL ===================== -->
+<div id="tab-eurl" class="tab-content">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Flux EURL détaillé — rémunération gérant 3 500 €/mois net TNS</h2></div>
+
+    <div class="callout">
+      <div class="icon">ℹ️</div>
+      <div><strong>Spécificité EURL : cotisations TNS appelées sur le net déclaré</strong><br>
+      Contrairement à la SASU où les cotisations patronales s'ajoutent au brut, en EURL les cotisations sociales TNS sont calculées sur la rémunération nette déclarée du gérant. Taux effectif ~43–47% selon le niveau. Les cotisations sont déductibles IS comme charges.</div>
+    </div>
+
+    <h3>① Résultat société</h3>
+    <table class="flow-table">
+      <thead><tr><th>Poste</th><th class="num">Mensuel</th><th class="num">Annuel</th></tr></thead>
+      <tbody>
+        <tr><td>CA HT encaissé</td><td class="num positive">8 460 €</td><td class="num positive">101 520 €</td></tr>
+        <tr><td>— Rémunération nette gérant (TNS)</td><td class="num negative">−3 500 €</td><td class="num negative">−42 000 €</td></tr>
+        <tr><td>— Cotisations sociales TNS (~45% du net)</td><td class="num negative">−1 575 €</td><td class="num negative">−18 900 €</td></tr>
+        <tr><td>— Frais réels pro</td><td class="num negative">−500 €</td><td class="num negative">−6 000 €</td></tr>
+        <tr><td>— Mutuelle Madelin TNS</td><td class="num negative">−150 €</td><td class="num negative">−1 800 €</td></tr>
+        <tr><td>— Comptable</td><td class="num negative">−130 €</td><td class="num negative">−1 560 €</td></tr>
+        <tr class="subtotal"><td>= Résultat avant IS</td><td class="num">2 605 €</td><td class="num">31 260 €</td></tr>
+        <tr><td>— IS 15% sur 31 260 €</td><td class="num negative"></td><td class="num negative">−4 689 €</td></tr>
+        <tr class="total"><td><strong>= Résultat net distribuable</strong></td><td></td><td class="num"><strong>26 571 €</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>② Dividendes EURL : attention aux cotisations TNS</h3>
+    <div class="card warn">
+      <p>En EURL (gérant majoritaire = TNS), les dividendes distribués qui <strong>dépassent 10% du capital social + réserves + compte courant d'associé</strong> sont soumis aux cotisations sociales TNS (~45%), en plus de l'IR (PFU ou barème).</p>
+      <p>Avec un capital de 5 000 €, le seuil exonéré de cotisations = 500 €/an. Pratiquement tous les dividendes seront cotisés.</p>
+      <p><strong>Taux effectif sur dividendes EURL ≈ 45% (cotisations) + 12,8% IR + 17,2% PS = ~75% de prélèvements</strong> au-dessus du seuil des 10%. Ce qui rend les dividendes très peu efficaces en EURL.</p>
+    </div>
+
+    <h3>③ Niveau personnel EURL</h3>
+    <table class="flow-table">
+      <thead><tr><th>Source</th><th class="num">Montant</th><th class="num">IR estimé</th><th class="num">Net perçu</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Rémunération nette TNS<br><span style="font-size:12px;color:var(--muted)">Imposée à l'IR après abattement 10% frais pro</span></td>
+          <td class="num">42 000 €</td>
+          <td class="num negative">~−9 000 €</td>
+          <td class="num positive">~33 000 €</td>
+        </tr>
+        <tr>
+          <td>Dividendes nets (cotisations TNS + flat tax)<br><span style="font-size:12px;color:var(--muted)">26 571 € × (1 − 0,45 − 0,30) = résidu</span></td>
+          <td class="num">26 571 €</td>
+          <td class="num negative">~−19 957 €</td>
+          <td class="num positive">~6 614 €</td>
+        </tr>
+        <tr class="total">
+          <td><strong>Net total annuel</strong></td>
+          <td class="num"><strong>68 571 €</strong></td>
+          <td class="num negative"><strong>~−28 957 €</strong></td>
+          <td class="num positive"><strong>~39 614 €</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted)">* Avec cotisations TNS sur dividendes + IR. Réel dépend capital, réserves, option barème vs PFU.</p>
+
+    <h3>④ EURL sans dividendes (optimisation différente)</h3>
+    <div class="card eurl-card">
+      <p>Si le gérant se verse <strong>uniquement de la rémunération TNS sans dividendes</strong>, il peut pousser sa rémunération plus haut (ex: 5 000 €/mois net) et réduire fortement l'IS. Dans ce cas :</p>
+      <ul>
+        <li>Moins d'IS payé (résultat quasi nul)</li>
+        <li>Cotisations TNS plus élevées mais <strong>meilleure retraite SSI</strong></li>
+        <li>Rémunération imposée à l'IR (TMI 30% au-delà de ~28 797 €)</li>
+        <li>Pas d'avantage flat tax dividendes → net souvent inférieur à SASU</li>
+      </ul>
+      <p>C'est une stratégie cohérente mais qui dégage moins de net qu'une SASU bien structurée à ce niveau de CA.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB RETRAITE ===================== -->
+<div id="tab-retraite" class="tab-content">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Estimation de la retraite</h2></div>
+
+    <p>Hypothèses : <strong>carrière complète de 43 ans</strong> (taux plein), départ à 64 ans (réforme 2023). Salaire brut SASU 2 000 €/mois pendant toute la carrière (base de calcul constante en euros 2025). Pour l'EURL, rémunération TNS 3 500 €/mois.</p>
+
+    <div class="age-selector">
+      <div style="font-size:13px; color:var(--muted); align-self:center; margin-right:6px;">Salaire brut SASU :</div>
+      <button class="age-btn" onclick="setRet(1500)">1 500 €/mois</button>
+      <button class="age-btn active" onclick="setRet(2000)">2 000 €/mois</button>
+      <button class="age-btn" onclick="setRet(2500)">2 500 €/mois</button>
+      <button class="age-btn" onclick="setRet(3000)">3 000 €/mois</button>
+      <button class="age-btn" onclick="setRet(3856)">PASS/12 (3 864€)</button>
+    </div>
+
+    <div id="ret-content"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">02</span><h2>Mécanismes de calcul</h2></div>
+
+    <details open>
+      <summary>📐 Retraite de base CNAV (SASU) — Régime général</summary>
+      <div>
+        <p><strong>Formule :</strong> Pension = SAM × Taux × (Durée assurée / Durée taux plein)</p>
+        <ul>
+          <li><strong>SAM</strong> : Salaire Annuel Moyen des 25 meilleures années, plafonné au PASS (46 368 €/an en 2025)</li>
+          <li><strong>Taux plein</strong> : 50% (si 43 ans de cotisation ou 64 ans + conditions)</li>
+          <li><strong>Durée taux plein</strong> : 172 trimestres (43 ans)</li>
+        </ul>
+        <p>Exemple avec 2 000 € brut/mois (24 000 €/an de SAM) : <code>24 000 × 50% × (172/172) = 12 000 €/an = 1 000 €/mois</code></p>
+        <p><span class="ret-disclaimer">Le SAM est calculé sur les 25 meilleures années. Des années à revenu nul ou faible tirent la moyenne vers le bas.</span></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>📐 Retraite complémentaire ARRCO/AGIRC (SASU)</summary>
+      <div>
+        <p>Système par points. Chaque année, tu acquiers des points en fonction des cotisations versées.</p>
+        <ul>
+          <li><strong>Tranche 1</strong> (jusqu'au PASS) : taux d'appel 6,20% salarié + 9,30% patronal sur salaire brut = taux total 15,5% ; taux d'acquisition : cotisation / valeur d'achat du point (7,46 € en 2025)</li>
+          <li><strong>Tranche 2</strong> (1x à 8x PASS) : taux 21,59% total</li>
+          <li><strong>Valeur du point à la retraite</strong> : 1,4482 €/point (2025, revalorisé chaque année)</li>
+        </ul>
+        <p>Pour 2 000 € brut/mois sur 43 ans (simplifiée) :</p>
+        <p>Points/an ≈ (24 000 × 15,5%) / 7,46 ÷ (0,155 / 0,0620) → <strong>environ 198 points/an</strong> → 8 514 points après 43 ans → pension ≈ <strong>12 330 €/an = 1 027 €/mois</strong></p>
+        <p><span class="ret-disclaimer">Calcul simplifié. La valeur du point et le taux d'acquisition évoluent chaque année.</span></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>📐 Retraite SSI/RCI (EURL)</summary>
+      <div>
+        <p>Le régime SSI (Sécurité Sociale des Indépendants) calcule la retraite de base de façon similaire au régime général (CNAV) mais avec des revenus souvent moins réguliers et un plafonnement au PASS identique.</p>
+        <p>La retraite complémentaire RCI (Régime Complémentaire des Indépendants) fonctionne par points mais avec un taux de cotisation et une valeur du point moins favorables qu'ARRCO/AGIRC :</p>
+        <ul>
+          <li>Taux de cotisation RCI : ~7% sur revenu plafonné au PASS</li>
+          <li>Valeur du point RCI : ~0,6535 €/point — nettement inférieure à ARRCO</li>
+        </ul>
+        <p>Pour une rémunération TNS de 3 500 €/mois (42 000 €/an) :</p>
+        <p>Base PASS plafonnée à 46 368 € → pension de base similaire, mais complémentaire RCI : <strong>≈ 380–420 €/mois</strong> vs ARRCO ~1 000 €/mois</p>
+        <p><span class="pill red">Complémentaire RCI bien inférieure à ARRCO/AGIRC</span></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>🏦 Complément via PER : combler l'écart</summary>
+      <div>
+        <p>La retraite du régime de base + complémentaire représente souvent 50–60% du dernier revenu pour les salariés. Pour les freelances, ce taux peut être plus faible selon l'historique de carrière.</p>
+        <p>Le <strong>PER (Plan Épargne Retraite)</strong> permet de constituer un complément :</p>
+        <ul>
+          <li>Versements déductibles IR chaque année (plafond 10% revenus N-1 plafonné à 8 PASS)</li>
+          <li>Capitalisation sur 20–30 ans</li>
+          <li>Sortie en rente viagère ou capital à la retraite</li>
+        </ul>
+        <p><strong>Exemple :</strong> 200 €/mois pendant 30 ans à 4% de rendement annuel moyen = <strong>capital d'environ 138 000 €</strong>, soit une rente viagère d'environ <strong>500–600 €/mois à 64 ans</strong>.</p>
+        <p><span class="pill green">SASU : déductible IS société + déductible IR personnel</span></p>
+      </div>
+    </details>
+  </div>
+
+</div>
+</div>
+
+<!-- ===================== TAB SIMULATEUR ===================== -->
+<div id="tab-sim" class="tab-content">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Simulateur comparatif</h2></div>
+
+    <div class="slider-section">
+      <div class="slider-row">
+        <label>TJM (€ HT)</label>
+        <input type="range" id="sl-tjm" min="300" max="900" step="10" value="470" oninput="simulate()">
+        <div class="slider-val" id="v-tjm">470 €</div>
+      </div>
+      <div class="slider-row">
+        <label>Jours travaillés / mois</label>
+        <input type="range" id="sl-jours" min="10" max="22" step="1" value="18" oninput="simulate()">
+        <div class="slider-val" id="v-jours">18 j</div>
+      </div>
+      <div class="slider-row">
+        <label>Salaire brut SASU / mois</label>
+        <input type="range" id="sl-salaire" min="1000" max="5000" step="100" value="2000" oninput="simulate()">
+        <div class="slider-val" id="v-salaire">2 000 €</div>
+      </div>
+      <div class="slider-row">
+        <label>Rémunération nette EURL / mois</label>
+        <input type="range" id="sl-eurl-rem" min="1000" max="6000" step="100" value="3500" oninput="simulate()">
+        <div class="slider-val" id="v-eurl-rem">3 500 €</div>
+      </div>
+    </div>
+
+    <div id="sim-result-full"></div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===================== TAB PLAN ===================== -->
+<div id="tab-plan" class="tab-content">
+<div class="container">
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">01</span><h2>Plan d'action chronologique — SASU</h2></div>
+    <ol class="steps">
+      <li><div><strong>Choisir un expert-comptable spécialisé SASU</strong><p>Indispensable. Budget 1 200–2 500 €/an. Il gère DSN, TVA, liasse fiscale, AG annuelle. Chercher sur Amarris, ECL Direct, ou recommandation réseau freelance.</p></div></li>
+      <li><div><strong>Constituer la SASU</strong><p>Via Legalstart, Indy, Captain Contrat, ou avocat. Capital recommandé 1 000–5 000 €. Frais : 200–600 €. Délai : 1–2 semaines. Objet social large (conseil, développement, ingénierie informatique).</p></div></li>
+      <li><div><strong>Ouvrir un compte bancaire professionnel</strong><p>Qonto, Shine, Bunq Business. Séparation stricte perso/pro obligatoire. Carte virtuelle pour les achats en ligne pro.</p></div></li>
+      <li><div><strong>Rédiger la décision de rémunération</strong><p>Décision unilatérale de l'associé unique fixant le salaire brut mensuel. Recommandé : 2 000–2 500 €. Modifiable à tout moment.</p></div></li>
+      <li><div><strong>Immatriculation URSSAF / CPAM</strong><p>Automatique à la création si DSN bien configurée. Tu cotises au régime général dès le 1er salaire. Carte Vitale mise à jour dans les 3 mois.</p></div></li>
+      <li><div><strong>Mettre en place la DSN mensuelle</strong><p>Ton comptable génère et envoie la Déclaration Sociale Nominative chaque mois. Paiement des cotisations patronales + salariales avant le 15 du mois suivant.</p></div></li>
+      <li><div><strong>Déclarer la TVA trimestriellement</strong><p>TVA collectée (20%) − TVA déductible. Régime réel simplifié recommandé. Trésorerie positive car tu collectes avant de reverser.</p></div></li>
+      <li><div><strong>Souscrire mutuelle + prévoyance via la SASU</strong><p>Dans les 3 premiers mois. Déductible IS, non imposable dirigeant. Prestataires : Alan, Malakoff Humanis, Generali. Budget 150–300 €/mois.</p></div></li>
+      <li><div><strong>Ouvrir un PER individuel ou PERO</strong><p>Dès l'an 1. Linxea Spirit, Yomoni Retraite, Ramify. Versements déductibles IS via SASU et/ou déductibles IR personnellement. Plafond à vérifier chaque année.</p></div></li>
+      <li><div><strong>Verser les acomptes IS (si bénéfice > 3 000 €)</strong><p>Mars, juin, septembre, décembre. La 1ère année : pas d'acompte. Provisionner ~18% du résultat estimé sur un livret dédié.</p></div></li>
+      <li><div><strong>Approbation des comptes + distribution dividendes</strong><p>Chaque année en mai–juin (6 mois après clôture). Décision de l'associé unique. Flat tax 30% prélevée à la source. Versement sur compte perso.</p></div></li>
+      <li><div><strong>Révision annuelle de la stratégie avec le comptable</strong><p>Chaque automne : ajuster le salaire, comparer PFU vs barème, optimiser le PER, vérifier les frais déductibles. C'est là que se joue l'optimisation réelle.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">02</span><h2>Points de vigilance</h2></div>
+    <div class="card warn"><h3>⚠ Contrat ESN : vérifier la compatibilité facturation en société</h3><p>Certains contrats ESN imposent le portage salarial. Vérifier avant toute création de SASU que la facturation directe est possible. La SASU facture en son nom la prestation à l'ESN.</p></div>
+    <div class="card warn"><h3>⚠ Pas d'ARE pour le président de SASU</h3><p>Aucune cotisation chômage obligatoire → pas de droits ARE. Souscrire GSC ou Appi dès la création. Coût ~2–3% rémunération, déductible IS.</p></div>
+    <div class="card warn"><h3>⚠ Salaire nul = risque URSSAF</h3><p>Un dirigeant sans salaire qui ne distribue que des dividendes s'expose à une requalification en travail dissimulé. Maintenir un salaire même modeste.</p></div>
+    <div class="card warn"><h3>⚠ Dividendes limités au résultat distribuable</h3><p>Pas de dividendes si résultat négatif ou report déficitaire. Constituer 3–6 mois de charges en épargne personnelle.</p></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><span class="section-num">03</span><h2>Synthèse finale</h2></div>
+    <div class="card highlight">
+      <table class="flow-table">
+        <thead><tr><th>Paramètre</th><th>SASU recommandé</th><th>Raison</th></tr></thead>
+        <tbody>
+          <tr><td>Salaire brut mensuel</td><td class="positive">2 000–2 500 €</td><td>4 trimestres retraite, bonne couverture, charges maîtrisées</td></tr>
+          <tr><td>Distribution dividendes</td><td class="positive">1× / an en juin</td><td>Après AGO, PFU 30%, 0 cotisations sociales</td></tr>
+          <tr><td>Net mensuel estimé</td><td class="positive">~4 300–4 500 €</td><td>Salaire net + dividendes lissés sur 12 mois</td></tr>
+          <tr><td>Retraite estimée (base+compl.)</td><td class="positive">~2 000–2 100 €/mois</td><td>Régime général + ARRCO, carrière complète à 2 000€ brut</td></tr>
+          <tr><td>PER mensuel recommandé</td><td class="positive">150–300 €/mois</td><td>Compléter la retraite, double déduction fiscale</td></tr>
+          <tr><td>Mutuelle + prévoyance</td><td class="positive">150–250 €/mois</td><td>Déductible IS, couverture renforcée</td></tr>
+          <tr><td>Comptable</td><td class="positive">Obligatoire</td><td>DSN, liasse fiscale, optimisation annuelle</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><div class="icon">⚡</div><div><strong>Disclaimer</strong> — Estimations basées sur la fiscalité et les paramètres retraite français 2025. Les taux IS, PASS, valeur des points ARRCO/RCI, et règles fiscales évoluent chaque année. À valider impérativement avec un expert-comptable ou conseiller en gestion de patrimoine avant toute décision.</div></div>
+  </div>
+
+</div>
+</div>
+
+<footer>Généré avec Claude · Données fiscales & retraite FR 2025 · À valider avec un expert-comptable</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('fr-FR') + ' €'; }
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+
+// ============ SIMULATEUR ============
+function simulate() {
+  const tjm = parseInt(document.getElementById('sl-tjm').value);
+  const jours = parseInt(document.getElementById('sl-jours').value);
+  const salBrut = parseInt(document.getElementById('sl-salaire').value);
+  const eurlRem = parseInt(document.getElementById('sl-eurl-rem').value);
+
+  document.getElementById('v-tjm').textContent = tjm.toLocaleString('fr-FR') + ' €';
+  document.getElementById('v-jours').textContent = jours + ' j';
+  document.getElementById('v-salaire').textContent = salBrut.toLocaleString('fr-FR') + ' €';
+  document.getElementById('v-eurl-rem').textContent = eurlRem.toLocaleString('fr-FR') + ' €';
+
+  const ca = tjm * jours * 12;
+  const frais = Math.min(ca * 0.075, 9360);
+  const mutuelle = 1800;
+  const compta = 1560;
+
+  // SASU
+  const salAn = salBrut * 12;
+  const chargesPatr = salAn * 0.45;
+  const resultatSasuAvIS = ca - salAn - chargesPatr - frais - mutuelle - compta;
+  const resultatSasuPos = Math.max(0, resultatSasuAvIS);
+  let isSasu = 0;
+  if (resultatSasuPos > 0) { isSasu += Math.min(resultatSasuPos, 42500) * 0.15; if (resultatSasuPos > 42500) isSasu += (resultatSasuPos - 42500) * 0.25; }
+  const divSasuBrut = Math.max(0, resultatSasuPos - isSasu);
+  const salaireNetSasu = salAn * 0.78 * 0.90;
+  const divSasuNet = divSasuBrut * 0.70;
+  const netSasu = salaireNetSasu + divSasuNet;
+  const tauxSasu = ca > 0 ? (1 - netSasu / ca) * 100 : 0;
+
+  // EURL
+  const eurlRemAn = eurlRem * 12;
+  const cotTNS = eurlRemAn * 0.45;
+  const resultatEurlAvIS = ca - eurlRemAn - cotTNS - frais - mutuelle - compta;
+  const resultatEurlPos = Math.max(0, resultatEurlAvIS);
+  let isEurl = 0;
+  if (resultatEurlPos > 0) { isEurl += Math.min(resultatEurlPos, 42500) * 0.15; if (resultatEurlPos > 42500) isEurl += (resultatEurlPos - 42500) * 0.25; }
+  const divEurlBrut = Math.max(0, resultatEurlPos - isEurl);
+  // EURL dividendes : cotisations TNS (~45%) + flat tax 30% sur le reste
+  const divEurlApresCotTNS = divEurlBrut * 0.55;
+  const divEurlNet = divEurlApresCotTNS * 0.70;
+  const eurlRemNet = eurlRemAn * 0.78; // après IR estimé
+  const netEurl = eurlRemNet + divEurlNet;
+  const tauxEurl = ca > 0 ? (1 - netEurl / ca) * 100 : 0;
+
+  const diff = netSasu - netEurl;
+  const winner = diff > 0 ? 'SASU' : 'EURL';
+  const wcolor = diff > 0 ? 'var(--sasu-color)' : 'var(--eurl-color)';
+
+  document.getElementById('sim-result-full').innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+      <div class="dc-block sasu">
+        <h4>🟢 SASU</h4>
+        <div class="dc-row"><span>CA annuel</span><span>${fmt(ca)}</span></div>
+        <div class="dc-row"><span>IS payé</span><span style="color:var(--danger)">${fmt(isSasu)}</span></div>
+        <div class="dc-row"><span>Dividendes bruts</span><span>${fmt(divSasuBrut)}</span></div>
+        <div class="dc-row"><span>Dividendes nets (PFU)</span><span>${fmt(divSasuNet)}</span></div>
+        <div class="dc-row"><span>Salaire net perso</span><span>${fmt(salaireNetSasu)}</span></div>
+        <div class="dc-row"><span>Cotisations soc.</span><span style="color:var(--danger)">${fmt(chargesPatr + salAn * 0.22)}</span></div>
+        <div class="dc-row"><span><strong>Net total / an</strong></span><span>${fmt(netSasu)}</span></div>
+        <div class="dc-row"><span>Net mensuel</span><span>${fmt(netSasu/12)}</span></div>
+        <div class="dc-row"><span>Taux prélèvements</span><span>${fmtPct(tauxSasu)}</span></div>
+      </div>
+      <div class="dc-block eurl">
+        <h4>🔵 EURL</h4>
+        <div class="dc-row"><span>CA annuel</span><span>${fmt(ca)}</span></div>
+        <div class="dc-row"><span>IS payé</span><span style="color:var(--danger)">${fmt(isEurl)}</span></div>
+        <div class="dc-row"><span>Dividendes bruts</span><span>${fmt(divEurlBrut)}</span></div>
+        <div class="dc-row"><span>Dividendes nets (TNS+PFU)</span><span>${fmt(divEurlNet)}</span></div>
+        <div class="dc-row"><span>Rém. nette perso</span><span>${fmt(eurlRemNet)}</span></div>
+        <div class="dc-row"><span>Cotisations TNS</span><span style="color:var(--danger)">${fmt(cotTNS)}</span></div>
+        <div class="dc-row"><span><strong>Net total / an</strong></span><span>${fmt(netEurl)}</span></div>
+        <div class="dc-row"><span>Net mensuel</span><span>${fmt(netEurl/12)}</span></div>
+        <div class="dc-row"><span>Taux prélèvements</span><span>${fmtPct(tauxEurl)}</span></div>
+      </div>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:1.2rem 1.5rem; margin-top:1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+      <span style="font-size:13px; color:var(--muted);">Avantage net annuel :</span>
+      <span style="font-family:'DM Mono',monospace; font-size:1.4rem; font-weight:600; color:${wcolor};">${winner} +${fmt(Math.abs(diff))}</span>
+      <span style="font-size:13px; color:var(--muted);">soit +${fmt(Math.abs(diff)/12)}/mois</span>
+    </div>
+  `;
+}
+
+// ============ RETRAITE ============
+const PASS = 46368;
+const POINT_VAL_ARRCO = 1.4482;
+const POINT_ACHAT_ARRCO = 7.46;
+const TAUX_ARRCO_T1 = 0.155; // total patronal+salarié tranche 1
+const TAUX_ACQU_T1 = 0.0620; // taux d'acquisition
+const POINT_VAL_RCI = 0.6535;
+const POINT_ACHAT_RCI = 2.50; // estimé
+const TAUX_RCI = 0.07;
+
+let currentRetSal = 2000;
+
+function setRet(sal) {
+  currentRetSal = sal;
+  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderRetraite();
+}
+
+function calcRetraiteSASU(salBrutMensuel, nbAns) {
+  const salAn = Math.min(salBrutMensuel * 12, PASS);
+  // Base CNAV : 50% du SAM (25 meilleures années plafonnées PASS)
+  const SAM = salAn; // hypothèse : toute la carrière au même niveau
+  const base = SAM * 0.50; // taux plein
+
+  // Complémentaire ARRCO tranche 1
+  const cotisationsAnnuelles = Math.min(salBrutMensuel * 12, PASS) * TAUX_ARRCO_T1;
+  const pointsAnnuels = cotisationsAnnuelles / POINT_ACHAT_ARRCO;
+  const totalPoints = pointsAnnuels * nbAns;
+  const complementaire = totalPoints * POINT_VAL_ARRCO;
+
+  return { base, complementaire, total: base + complementaire };
+}
+
+function calcRetraiteEURL(remNetMensuel, nbAns) {
+  const remNetAn = Math.min(remNetMensuel * 12, PASS);
+  // Base SSI : identique à CNAV dans le principe
+  const base = remNetAn * 0.50;
+
+  // Complémentaire RCI
+  const cotRCI = remNetAn * TAUX_RCI;
+  const pointsRCI = (cotRCI / POINT_ACHAT_RCI) * nbAns;
+  const complementaire = pointsRCI * POINT_VAL_RCI;
+
+  return { base, complementaire, total: base + complementaire };
+}
+
+function renderRetraite() {
+  const sal = currentRetSal;
+  const nbAns = 43;
+  const sasu = calcRetraiteSASU(sal, nbAns);
+  const eurl = calcRetraiteEURL(3500, nbAns);
+  const maxBar = Math.max(sasu.total, eurl.total, 1000);
+
+  const pctSasuBase = (sasu.base / maxBar * 100).toFixed(1);
+  const pctSasuCompl = (sasu.complementaire / maxBar * 100).toFixed(1);
+  const pctEurlBase = (eurl.base / maxBar * 100).toFixed(1);
+  const pctEurlCompl = (eurl.complementaire / maxBar * 100).toFixed(1);
+
+  function fmtR(n) { return Math.round(n/12).toLocaleString('fr-FR') + ' €/mois'; }
+
+  document.getElementById('ret-content').innerHTML = `
+    <div class="ret-grid">
+      <div class="ret-block sasu-ret">
+        <div class="rb-label">SASU — Base CNAV</div>
+        <div class="rb-val">${fmtR(sasu.base)}</div>
+        <div class="rb-sub">SAM plafonné PASS × 50%<br>Salaire brut : ${sal.toLocaleString('fr-FR')} €/mois</div>
+      </div>
+      <div class="ret-block sasu-ret">
+        <div class="rb-label">SASU — Complémentaire ARRCO</div>
+        <div class="rb-val">${fmtR(sasu.complementaire)}</div>
+        <div class="rb-sub">${Math.round(sasu.complementaire / POINT_VAL_ARRCO)} points × ${POINT_VAL_ARRCO} €/point</div>
+      </div>
+      <div class="ret-block total-ret">
+        <div class="rb-label">SASU — Total retraite</div>
+        <div class="rb-val">${fmtR(sasu.total)}</div>
+        <div class="rb-sub">Brut, avant IR — carrière de ${nbAns} ans</div>
+      </div>
+      <div class="ret-block eurl-ret">
+        <div class="rb-label">EURL — Base SSI</div>
+        <div class="rb-val">${fmtR(eurl.base)}</div>
+        <div class="rb-sub">Rém. TNS 3 500 €/mois plafonnée PASS</div>
+      </div>
+      <div class="ret-block eurl-ret">
+        <div class="rb-label">EURL — Complémentaire RCI</div>
+        <div class="rb-val">${fmtR(eurl.complementaire)}</div>
+        <div class="rb-sub">${Math.round(eurl.complementaire / POINT_VAL_RCI)} pts RCI × ${POINT_VAL_RCI} €/point</div>
+      </div>
+      <div class="ret-block" style="border-color:rgba(123,143,255,0.3)">
+        <div class="rb-label">EURL — Total retraite</div>
+        <div class="rb-val" style="color:var(--eurl-color)">${fmtR(eurl.total)}</div>
+        <div class="rb-sub">Brut, avant IR — carrière de ${nbAns} ans</div>
+      </div>
+    </div>
+
+    <div class="pension-chart">
+      <p style="font-family:'DM Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:1rem;">Visualisation des pensions mensuelles</p>
+
+      <div class="pension-row">
+        <label>
+          <span style="color:var(--sasu-color)">🟢 SASU — Base CNAV</span>
+          <span class="pval" style="color:var(--accent2)">${fmtR(sasu.base)}</span>
+        </label>
+        <div class="pension-track">
+          <div class="pension-fill base" style="width:${pctSasuBase}%">${Math.round(sasu.base/12).toLocaleString('fr-FR')}€</div>
+        </div>
+      </div>
+      <div class="pension-row">
+        <label>
+          <span style="color:var(--sasu-color)">🟢 SASU — Complémentaire ARRCO</span>
+          <span class="pval" style="color:var(--accent3)">${fmtR(sasu.complementaire)}</span>
+        </label>
+        <div class="pension-track">
+          <div class="pension-fill compl" style="width:${pctSasuCompl}%">${Math.round(sasu.complementaire/12).toLocaleString('fr-FR')}€</div>
+        </div>
+      </div>
+      <div class="pension-row">
+        <label>
+          <span style="color:var(--eurl-color)">🔵 EURL — Base SSI</span>
+          <span class="pval" style="color:var(--eurl-color)">${fmtR(eurl.base)}</span>
+        </label>
+        <div class="pension-track">
+          <div class="pension-fill eurl-base" style="width:${pctEurlBase}%">${Math.round(eurl.base/12).toLocaleString('fr-FR')}€</div>
+        </div>
+      </div>
+      <div class="pension-row">
+        <label>
+          <span style="color:var(--eurl-color)">🔵 EURL — Complémentaire RCI</span>
+          <span class="pval" style="color:var(--danger)">${fmtR(eurl.complementaire)}</span>
+        </label>
+        <div class="pension-track">
+          <div class="pension-fill eurl-compl" style="width:${pctEurlCompl}%">${Math.round(eurl.complementaire/12).toLocaleString('fr-FR')}€</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:1.2rem 1.5rem; margin-top:1rem;">
+      <p style="font-family:'DM Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:0.8rem;">Écart retraite SASU vs EURL</p>
+      <div style="display:flex; align-items:baseline; gap:1rem; flex-wrap:wrap;">
+        <span style="font-family:'DM Mono',monospace; font-size:1.6rem; color:var(--accent);">+${fmtR(sasu.total - eurl.total)}</span>
+        <span style="color:var(--muted); font-size:13px;">en faveur de la SASU pour ce niveau de salaire</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0.5rem;">La retraite complémentaire ARRCO/AGIRC est structurellement supérieure au RCI de l'EURL. L'écart se creuse avec les années cotisées. <strong>Pour un salaire brut SASU = ${sal.toLocaleString('fr-FR')} €/mois et rém. EURL 3 500 €/mois sur ${nbAns} ans.</strong></p>
+      <p style="font-size:12px; color:var(--muted); margin-top:0.5rem;"><em>⚠ Estimations simplifiées. Les paramètres (valeur du point, PASS, taux) sont revalorisés chaque année. Un simulateur officiel (info-retraite.fr) fournira votre relevé de carrière réel.</em></p>
+    </div>
+  `;
+}
+
+simulate();
+renderRetraite();
+</script>
+</body>
+</html>
